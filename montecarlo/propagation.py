@@ -10,7 +10,7 @@
 
 import numpy as np
 
-def propagate( function , input = [("n",0.0,1.0)] , samples = 1000 , rng = None , pars = False ):
+def propagate( function , input = [("n",0.0,1.0)] , samples = 1000 , rng = None , dist = False ):
 
     if rng == None: # Make a generator if none is given
         rng = np.random.default_rng()
@@ -38,10 +38,8 @@ def propagate( function , input = [("n",0.0,1.0)] , samples = 1000 , rng = None 
         distributions.append(d)
 
     output = function(*distributions) # when distributions is unpacked, function recieves all the arrays which hopefully has the same shapes
-    par1 = output.mean()
-    par2 = output.std()
 
-    if pars == True:
-        return output , par1 , par2
+    if dist == True: # Outputs the distributions of the variables
+        return output , distributions
     else:
         return output
