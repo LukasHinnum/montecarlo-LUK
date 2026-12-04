@@ -1,23 +1,46 @@
-# Pseudocode for propagate() function:
 
-# def propagate( function() , input , \* , seed = None ):
+import numpy as np # It turns out that importing numpy in this file is VERY important!
+from collections.abc import Callable
+
+# Variables of the propagate() function:
+# propagate( function , input , samples , rng , dist )
 
 # function: takes input with N variables
-# input: tuple of distribution type and parameters for it
-# samples: length of samples to generate
-# rng: optional generator from a seed
-# pars: whether or not to return mean and std
+#               Default: N/A
 
-import numpy as np
+# input:    list of tuples, with each tuple containing the distribution type and parameters for a variable
+#               Default: [("n",0.0,1.0)]
 
-def propagate( function , input = [("n",0.0,1.0)] , samples = 1000 , rng = None , dist = False ):
+# samples:  length of samples to generate
+#               Default: 1000
+
+# rng:      optional generator from a seed, if None is given it will generate its own
+#               Default: None
+
+# dist:     whether or not to return a tuple of the generated input distributions
+#               Default: False
+
+# Pseudocode of propagate():
+
+# if "rng" is None, make new rng
+
+# make empty list called "distributions"
+
+# for each tuple in "input":
+#       match distribution type ("normal","poisson","constant","empirical",None)
+#       generate distribution and append to "distributions"
+
+# unpack "distributions" and insert into "function" to get "output"
+
+
+def propagate( function: Callable , input: list[tuple] = [("n",0.0,1.0)] , samples: int = 1000 , rng: np.random._generator.Generator = None , dist: bool = False ):
 
     if rng == None: # Make a generator if none is given
         rng = np.random.default_rng()
 
     distributions = []
 
-    for var in input: # To generate the correct distribution for each input it checks the first index for a name
+    for var in input: # To generate the correct distribution for each variable, it checks the first element in each tuple for the name of the distribution type
         match var[0]:
 
             case "n" | "N" | "normal" | "Normal":       # Draws normal distribution with 2 inputs: mean and std
@@ -29,17 +52,17 @@ def propagate( function , input = [("n",0.0,1.0)] , samples = 1000 , rng = None 
             case "c" | "C" | "constant" | "Constant":   # Makes a constant array of 1 value
                 d = np.repeat( var[1] , samples )
 
-            case "e" | "E" | "empirical" | "Empirical": # Copies all values, except for the first, which is the name
-                d = np.array([ *var[1:] ])              # This case is somewhat redundant
+            case "e" | "E" | "empirical" | "Empirical": # Copies all values, except for the first, which is the name of the distribution type
+                d = np.array([ *var[1:] ])              # This case is somewhat redundant, because it is equivalent having no distribution
 
             case _: # Copies everything if there is no name given
                 d = np.array([ *var ])
 
         distributions.append(d)
 
-    output = function(*distributions) # when distributions is unpacked, function recieves all the arrays which hopefully has the same shapes
+    output = function(*distributions) # when distributions is unpacked, the function recieves all generated distribution arrays in the same order as in the input
 
-    if dist == True: # Outputs the distributions of the variables
+    if dist == True:    # Outputs the distribution of function values AND the generated distributions of the variables
         return output , distributions
-    else:
+    else:               # Outputs ONLY the distribution of function values
         return output
