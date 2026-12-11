@@ -33,8 +33,40 @@ from collections.abc import Callable
 # unpack "distributions" and insert into "function" to get "output"
 
 
-def propagate( function: Callable , input: list[tuple] = [("n",0.0,1.0)] , samples: int = 1000 , rng: np.random._generator.Generator|None = None , dist: bool = False ):
+def propagate(function: Callable,*,
+              input: list[tuple] = [("n",0.0,1.0)],
+              samples: int = 1000,
+              rng: np.random._generator.Generator|None = None,
+              dist: bool = False ) -> np.ndarray[float] | list[np.ndarray]:
+    '''
+    Propagates errors from inputs to the output by creating distributions of input variables
 
+    Args:
+        function: Callable
+            The function which accepts a number of input variables
+        
+        input: list of tuples, default = [("n",0.0,1.0)] (normal distribution)
+            Each tuple represents a distribution of a certain variable
+            First item in a tuple is a string to determine the type of distribution
+            Following items are parameters of that distrbution
+
+        samples: int, default = 1000
+            Number of samples to draw from the distributions
+        
+        rng: np.random._generator.Generator or None, default = None
+            A random number generator with a chosen seed can be provided to generate the samples,
+            otherwise the function creates its own
+        
+        dist: float, default = False
+            Whether or not to return the generated samples for the inputs, as well as the calculated output
+    
+    Returns:
+        output: np.ndarray
+            The calculated output values of the function when given the generated input values
+        
+        distributions: list of ndarrays, optional
+            If dist == True, will additionally return a list of each of the sampled arrays from the input distributions
+    '''
     if rng == None: # Make a generator if none is given
         rng = np.random.default_rng()
 
