@@ -33,7 +33,7 @@ from collections.abc import Callable
 # unpack "distributions" and insert into "function" to get "output"
 
 
-def propagate( function: Callable , input: list[tuple] = [("n",0.0,1.0)] , samples: int = 1000 , rng: np.random._generator.Generator = None , dist: bool = False ):
+def propagate( function: Callable , input: list[tuple] = [("n",0.0,1.0)] , samples: int = 1000 , rng: np.random._generator.Generator|None = None , dist: bool = False ):
 
     if rng == None: # Make a generator if none is given
         rng = np.random.default_rng()
