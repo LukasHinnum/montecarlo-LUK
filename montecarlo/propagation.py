@@ -49,6 +49,21 @@ def propagate(function: Callable,*,
             Each tuple represents a distribution of a certain variable
             First item in a tuple is a string to determine the type of distribution
             Following items are parameters of that distrbution
+            
+            Possible distributions:
+                Normal distribution: n|N|normal|Normal
+                    Accepts two values, first the mean, then standard deviation
+                
+                Poisson distribution: p|P|poisson|Poisson
+                    Accepts one value for lambda
+                
+                Constant distribution: c|C|constant|Constant
+                    Accepts one value to repeat
+                
+                Empirical distribution: e|E|empirical|Empirical
+                    Accepts a number of values equal to "samples"
+                
+                None: If no name is given for the distribution, it behaves like the empirical distribution
 
         samples: int, default = 1000
             Number of samples to draw from the distributions
