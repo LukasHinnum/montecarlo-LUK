@@ -61,9 +61,10 @@ def propagate(function: Callable,*,
                     Accepts one value to repeat
                 
                 Empirical distribution: e|E|empirical|Empirical
-                    Accepts a number of values equal to "samples"
+                    Accepts a number of empirical values, and will make a distribution of random choices from that samples
                 
-                None: If no name is given for the distribution, it behaves like the empirical distribution
+                Uniform distribution:  u|U|uniform|Uniform
+                    Accepts a minimum and maximum value, and gives a uniform distribution of values between the min and max values
 
         samples: int, default = 1000
             Number of samples to draw from the distributions
@@ -81,10 +82,20 @@ def propagate(function: Callable,*,
         
         distributions: list of ndarrays, optional
             If dist == True, will additionally return a list of each of the sampled arrays from the input distributions
+    
+    Raises:
+        TypeError("rng is not of type np.random._generator.Generator")
+            This means that something other than a valid generator or None was provided as rng
+        
+        TypeError("invalid or missing distribution name, try: normal, poisson, constant, empirical, uniform")
+            This means that one or more tuples in the distributions has an invalid distribution name in the first index
     '''
     if rng == None: # Make a generator if none is given
         rng = np.random.default_rng()
-
+    
+    if type(rng) != np.random._generator.Generator:
+        raise TypeError("rng is not of type np.random._generator.Generator")
+    
     distributions = []
 
     for var in input: # To generate the correct distribution for each variable, it checks the first element in each tuple for the name of the distribution type
@@ -99,11 +110,14 @@ def propagate(function: Callable,*,
             case "c" | "C" | "constant" | "Constant":   # Makes a constant array of 1 value
                 d = np.repeat( var[1] , samples )
 
-            case "e" | "E" | "empirical" | "Empirical": # Copies all values, except for the first, which is the name of the distribution type
-                d = np.array([ *var[1:] ])              # This case is somewhat redundant, because it is equivalent having no distribution
+            case "e" | "E" | "empirical" | "Empirical": # Makes a random choice distribution from an array given as the second item in the tuple
+                d = rng.choice( var[1] , samples)
 
-            case _: # Copies everything if there is no name given
-                d = np.array([ *var ])
+            case "u" | "U" | "uniform" | "Uniform":     # Makes a uniform distribution between a provided max and min value
+                d = rng.uniform( var[1] , var[2] , samples)
+
+            case _:
+                raise TypeError("invalid or missing distribution name, try: normal, poisson, constant, empirical, uniform")
 
         distributions.append(d)
 
