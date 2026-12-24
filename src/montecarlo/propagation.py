@@ -2,33 +2,8 @@ from montecarlo.standards import RandomInput
 from collections.abc import Callable
 import numpy as np
 
-
-# Variables of the propagate() function:
-# propagate( function , input , samples , rng , dist )
-
-# function: takes input with N variables
-#               Default: N/A
-
-# input:    list of distributions of the RandomInput class
-#               Default: [("n",0.0,1.0)]
-
-# samples:  length of samples to generate
-#               Default: 1000
-
-# rng:      optional generator from a seed, if None is given it will generate its own
-#               Default: None
-
-# dist:     whether or not to return a tuple of the generated input distributions
-#               Default: False
-
-# Pseudocode of propagate():
-
-# if "rng" is None, make new rng
-
-# make empty list called "distributions"
-
-# unpack "distributions" and insert into "function" to get "output"
-
+# This file contains the propagate function, which uses the RandomInput
+# classes to propagate errors from the random inputs to the output
 
 def propagate(function: Callable,*,
               input: list[RandomInput],
@@ -37,7 +12,8 @@ def propagate(function: Callable,*,
               dist: bool = False ) -> np.ndarray[float]:
     '''
     Propagates errors from inputs to the output by creating
-    distributions of input variables
+    random distributions of input variables, which creates a
+    distribution of output values that can be analyzed further
 
     Args:
         function: Callable
